@@ -27,11 +27,19 @@ try:
     from utils.updater import AutoUpdater, UpdateDialog
     from utils.settings import SettingsManager, SettingsDialog
     from config import APP_VERSION, GITHUB_REPO_OWNER, GITHUB_REPO_NAME
+    # Import image processing tools
+    from apps.image_tools.simple_resizer import SimpleImageResizer
+    from apps.image_tools.group_processor import GroupImageProcessor
+    from apps.image_tools.individual_processor import IndividualImageProcessor
 except ImportError:
     # Fallback for development with relative imports
     from ..utils.updater import AutoUpdater, UpdateDialog
     from ..utils.settings import SettingsManager, SettingsDialog
     from ..config import APP_VERSION, GITHUB_REPO_OWNER, GITHUB_REPO_NAME
+    # Import image processing tools
+    from ..apps.image_tools.simple_resizer import SimpleImageResizer
+    from ..apps.image_tools.group_processor import GroupImageProcessor
+    from ..apps.image_tools.individual_processor import IndividualImageProcessor
 
 
 class ModernAppHub:
@@ -49,17 +57,41 @@ class ModernAppHub:
         # DGB Assistent apps (customizable)
         self.apps = [
             {
+                "name": "Simpel Billedkomprimering", 
+                "description": "Komprimér billeder til bestemt KB størrelse",
+                "category": "Billeder",
+                "icon": "🖼️",
+                "color": "#002852",
+                "action": "simple_resizer"
+            },
+            {
+                "name": "Gruppe Billedbehandler", 
+                "description": "Gruppér billeder og navngiv systematisk",
+                "category": "Billeder",
+                "icon": "👥",
+                "color": "#002852",
+                "action": "group_processor"
+            },
+            {
+                "name": "Individuel Billedbehandler", 
+                "description": "Navngiv hvert billede individuelt",
+                "category": "Billeder",
+                "icon": "🏷️",
+                "color": "#002852",
+                "action": "individual_processor"
+            },
+            {
                 "name": "Rapport Generator", 
                 "description": "Generer og administrer rapporter",
                 "category": "Produktivitet",
-                "icon": "�",
+                "icon": "📊",
                 "color": "#002852"
             },
             {
                 "name": "Data Analyse", 
                 "description": "Analysér og visualiser data",
                 "category": "Analyse",
-                "icon": "�",
+                "icon": "📈",
                 "color": "#002852"
             },
             {
@@ -191,7 +223,7 @@ class ModernAppHub:
                             bg=self.colors['bg_sidebar'])
         nav_title.pack(anchor=tk.W, pady=(0, 15))
         
-        categories = ["Alle", "Produktivitet", "Analyse", "System"]
+        categories = ["Alle", "Billeder", "Produktivitet", "Analyse", "System"]
         
         for category in categories:
             cat_btn = tk.Button(nav_frame, text=category,
@@ -584,10 +616,38 @@ class ModernAppHub:
         
     def launch_app(self, app):
         """Launch an application"""
-        messagebox.showinfo("Start App", 
-                           f"Starter {app['name']}...\n\n"
-                           f"{app['description']}\n\n"
-                           "Dette er en placeholder. Du kan integrere rigtig app-start her.")
+        action = app.get('action')
+        
+        if action == 'simple_resizer':
+            try:
+                resizer = SimpleImageResizer(self.master)
+                resizer.show()
+            except Exception as e:
+                messagebox.showerror("Fejl", f"Kunne ikke starte Simpel Billedkomprimering:\n{str(e)}")
+        
+        elif action == 'group_processor':
+            try:
+                processor = GroupImageProcessor(self.master)
+                processor.show()
+            except Exception as e:
+                messagebox.showerror("Fejl", f"Kunne ikke starte Gruppe Billedbehandler:\n{str(e)}")
+        
+        elif action == 'individual_processor':
+            try:
+                processor = IndividualImageProcessor(self.master)
+                processor.show()
+            except Exception as e:
+                messagebox.showerror("Fejl", f"Kunne ikke starte Individuel Billedbehandler:\n{str(e)}")
+        
+        elif app['name'] == 'Indstillinger':
+            self.open_settings()
+        
+        else:
+            # Default placeholder for other apps
+            messagebox.showinfo("Start App", 
+                               f"Starter {app['name']}...\n\n"
+                               f"{app['description']}\n\n"
+                               "Dette er en placeholder. Du kan integrere rigtig app-start her.")
         
     def add_new_app(self):
         """Add a new app to the hub"""
